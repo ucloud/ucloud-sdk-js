@@ -5,6 +5,7 @@ const BaseClient = require('../core/client').default;
 const CloudWatchClient = require('./cloudwatch').default;
 const CubeClient = require('./cube').default;
 const IPSecVPNClient = require('./ipsecvpn').default;
+const Ipv6gwClient = require('./ipv6gw').default;
 const NLBClient = require('./nlb').default;
 const PathXClient = require('./pathx').default;
 const SandboxClient = require('./sandbox').default;
@@ -72,6 +73,13 @@ export class Client extends BaseClient {
 
   ipsecvpn() {
     return new IPSecVPNClient({
+      config: this.config,
+      credential: this.credential,
+    });
+  }
+
+  ipv6gw() {
+    return new Ipv6gwClient({
       config: this.config,
       credential: this.credential,
     });

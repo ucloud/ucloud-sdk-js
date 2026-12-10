@@ -9,6 +9,7 @@ export declare class Client extends BaseClient {
     cloudwatch(): any;
     cube(): any;
     ipsecvpn(): any;
+    ipv6gw(): any;
     nlb(): any;
     pathx(): any;
     sandbox(): any;
