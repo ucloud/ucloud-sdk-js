@@ -250,6 +250,12 @@ export default class ULBClient extends Client {
      */
     updateLoadBalancerAttribute(request?: UpdateLoadBalancerAttributeRequest): Promise<UpdateLoadBalancerAttributeResponse>;
     /**
+     * UpdateLoadBalancerIPVersion - 更新alb的ip协议版本
+     *
+     * See also: https://docs.ucloud.cn/api/ulb-api/update_load_balancer_ip_version
+     */
+    updateLoadBalancerIPVersion(request?: UpdateLoadBalancerIPVersionRequest): Promise<UpdateLoadBalancerIPVersionResponse>;
+    /**
      * UpdatePolicy - 更新传统型负载均衡内容转发规则，包括转发规则后的服务节点
      *
      * See also: https://docs.ucloud.cn/api/ulb-api/update_policy
@@ -1552,7 +1558,7 @@ export interface DescribeListenersResponse {
              */
             RuleConditions?: {
                 /**
-                 * 匹配条件类型。限定枚举值：Host，Path
+                 * 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
                  */
                 Type: string;
                 /**
@@ -1574,6 +1580,105 @@ export interface DescribeListenersResponse {
                 PathConfig?: {
                     /**
                      * 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+                     */
+                    Values: string[];
+                };
+                /**
+                 * 域名相关配置。Type为HostV2时必填。具体结构详见 HostConfigV2
+                 */
+                HostConfigV2?: {
+                    /**
+                     *
+                     */
+                    Values: {
+                        /**
+                         *
+                         */
+                        Value: string;
+                        /**
+                         * 仅支持Regular/Wildcard
+                         */
+                        ValueMatchMode?: string;
+                    }[];
+                };
+                /**
+                 * 路径相关配置。Type为PathV2时必填。具体结构详见 PathConfigV2
+                 */
+                PathConfigV2?: {
+                    /**
+                     *
+                     */
+                    Values: string[];
+                };
+                /**
+                 * cookie相关配置。Type为Cookie时必填。具体结构详见 CookieConfig
+                 */
+                CookieConfig?: {
+                    /**
+                     *
+                     */
+                    Values?: {
+                        /**
+                         *
+                         */
+                        Key: string;
+                        /**
+                         *
+                         */
+                        Value: string;
+                    }[];
+                };
+                /**
+                 * header相关配置。Type为Header时必填。具体结构详见 HeaderConfig
+                 */
+                HeaderConfig?: {
+                    /**
+                     *
+                     */
+                    Values: {
+                        /**
+                         *
+                         */
+                        Key: string;
+                        /**
+                         *
+                         */
+                        Value: string;
+                    }[];
+                };
+                /**
+                 * Method相关配置。Type为Method时必填。具体结构详见 MethodConfig
+                 */
+                MethodConfig?: {
+                    /**
+                     *
+                     */
+                    Values: string[];
+                };
+                /**
+                 * QueryString相关配置。Type为QueryString时必填。具体结构详见 QueryStringConfig
+                 */
+                QueryStringConfig?: {
+                    /**
+                     *
+                     */
+                    Values: {
+                        /**
+                         *
+                         */
+                        Key: string;
+                        /**
+                         *
+                         */
+                        Value: string;
+                    }[];
+                };
+                /**
+                 * SourceIp相关配置。Type为SourceIp时必填。具体结构详见 SourceIpConfig
+                 */
+                SourceIpConfig?: {
+                    /**
+                     *
                      */
                     Values: string[];
                 };
@@ -1703,6 +1808,85 @@ export interface DescribeListenersResponse {
              * 当转发的服务节点为空时，规则是否忽略
              */
             Pass?: boolean;
+            /**
+             * 转发规则方向
+             */
+            Direction?: string;
+            /**
+             * 转发规则优先级
+             */
+            Order?: number;
+            /**
+             * 响应方向转发规则条件
+             */
+            RuleRespConditions?: {
+                /**
+                 * 匹配条件类型。限定枚举值：RespHeader,RespCode
+                 */
+                Type: string;
+                /**
+                 * 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
+                 */
+                RespHeaderConfig?: {
+                    /**
+                     *
+                     */
+                    Values: {
+                        /**
+                         *
+                         */
+                        Key: string;
+                        /**
+                         *
+                         */
+                        Value: string;
+                    }[];
+                };
+                /**
+                 * 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
+                 */
+                RespCodeConfig?: {
+                    /**
+                     *
+                     */
+                    Values: string[];
+                };
+            }[];
+            /**
+             * 响应方向转发规则动作
+             */
+            RuleRespActions?: {
+                /**
+                 * 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+                 */
+                Type: string;
+                /**
+                 * 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
+                 */
+                InsertRespHeaderConfig?: {
+                    /**
+                     * 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+                     */
+                    Key: string;
+                    /**
+                     * 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+                     */
+                    Value: string;
+                    /**
+                     * 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+                     */
+                    ValueType: string;
+                };
+                /**
+                 * 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
+                 */
+                RemoveRespHeaderConfig?: {
+                    /**
+                     *
+                     */
+                    Key: string;
+                };
+            }[];
         }[];
         /**
          * listener健康状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康，PartialHealth -> 部分健康，None -> 无节点状态
@@ -1857,6 +2041,42 @@ export interface DescribeLoadBalancersResponse {
              * （应用型专用）上传访问日志到bucket所需的token
              */
             US3TokenId?: string;
+            /**
+             * （应用型专用）上传访问日志的目标；us3,elasticsearch,logstash,kafka,uls
+             */
+            Destination?: string;
+            /**
+             * （应用型专用）是否开启自定义日志功能
+             */
+            EnableCustomLog?: boolean;
+            /**
+             * （应用型专用）日志参数列表
+             */
+            Params?: string[];
+            /**
+             * （应用型专用）日志内容格式，space,json;
+             */
+            ContentType?: string;
+            /**
+             * （应用型专用）是否开启日志聚合功能
+             */
+            EnableAggregate?: boolean;
+            /**
+             * （应用型专用）日志聚合频率
+             */
+            Frequency?: number;
+            /**
+             * （应用型专用）日志上传目标地址；仅对elasticsearch,logstash,kafka生效，最多支持五个
+             */
+            DestinationAddrs?: string;
+            /**
+             * （应用型专用）kafka topic；仅对kafka生效
+             */
+            Topic?: string;
+            /**
+             * （应用型专用）uls topic；仅对上传目标为uls生效
+             */
+            ULSTopic?: string;
         };
         /**
          * 付费模式
@@ -2071,7 +2291,7 @@ export interface DescribeLoadBalancersResponse {
                  */
                 RuleConditions?: {
                     /**
-                     * 匹配条件类型。限定枚举值：Host，Path
+                     * 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
                      */
                     Type: string;
                     /**
@@ -2093,6 +2313,105 @@ export interface DescribeLoadBalancersResponse {
                     PathConfig?: {
                         /**
                          * 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+                         */
+                        Values: string[];
+                    };
+                    /**
+                     * 域名相关配置。Type为HostV2时必填。具体结构详见 HostConfigV2
+                     */
+                    HostConfigV2?: {
+                        /**
+                         *
+                         */
+                        Values: {
+                            /**
+                             *
+                             */
+                            Value: string;
+                            /**
+                             * 仅支持Regular/Wildcard
+                             */
+                            ValueMatchMode?: string;
+                        }[];
+                    };
+                    /**
+                     * 路径相关配置。Type为PathV2时必填。具体结构详见 PathConfigV2
+                     */
+                    PathConfigV2?: {
+                        /**
+                         *
+                         */
+                        Values: string[];
+                    };
+                    /**
+                     * cookie相关配置。Type为Cookie时必填。具体结构详见 CookieConfig
+                     */
+                    CookieConfig?: {
+                        /**
+                         *
+                         */
+                        Values?: {
+                            /**
+                             *
+                             */
+                            Key: string;
+                            /**
+                             *
+                             */
+                            Value: string;
+                        }[];
+                    };
+                    /**
+                     * header相关配置。Type为Header时必填。具体结构详见 HeaderConfig
+                     */
+                    HeaderConfig?: {
+                        /**
+                         *
+                         */
+                        Values: {
+                            /**
+                             *
+                             */
+                            Key: string;
+                            /**
+                             *
+                             */
+                            Value: string;
+                        }[];
+                    };
+                    /**
+                     * Method相关配置。Type为Method时必填。具体结构详见 MethodConfig
+                     */
+                    MethodConfig?: {
+                        /**
+                         *
+                         */
+                        Values: string[];
+                    };
+                    /**
+                     * QueryString相关配置。Type为QueryString时必填。具体结构详见 QueryStringConfig
+                     */
+                    QueryStringConfig?: {
+                        /**
+                         *
+                         */
+                        Values: {
+                            /**
+                             *
+                             */
+                            Key: string;
+                            /**
+                             *
+                             */
+                            Value: string;
+                        }[];
+                    };
+                    /**
+                     * SourceIp相关配置。Type为SourceIp时必填。具体结构详见 SourceIpConfig
+                     */
+                    SourceIpConfig?: {
+                        /**
+                         *
                          */
                         Values: string[];
                     };
@@ -2222,6 +2541,85 @@ export interface DescribeLoadBalancersResponse {
                  * 当转发的服务节点为空时，规则是否忽略
                  */
                 Pass?: boolean;
+                /**
+                 * 转发规则方向
+                 */
+                Direction?: string;
+                /**
+                 * 转发规则优先级
+                 */
+                Order?: number;
+                /**
+                 * 响应方向转发规则条件
+                 */
+                RuleRespConditions?: {
+                    /**
+                     * 匹配条件类型。限定枚举值：RespHeader,RespCode
+                     */
+                    Type: string;
+                    /**
+                     * 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
+                     */
+                    RespHeaderConfig?: {
+                        /**
+                         *
+                         */
+                        Values: {
+                            /**
+                             *
+                             */
+                            Key: string;
+                            /**
+                             *
+                             */
+                            Value: string;
+                        }[];
+                    };
+                    /**
+                     * 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
+                     */
+                    RespCodeConfig?: {
+                        /**
+                         *
+                         */
+                        Values: string[];
+                    };
+                }[];
+                /**
+                 * 响应方向转发规则动作
+                 */
+                RuleRespActions?: {
+                    /**
+                     * 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+                     */
+                    Type: string;
+                    /**
+                     * 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
+                     */
+                    InsertRespHeaderConfig?: {
+                        /**
+                         * 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+                         */
+                        Key: string;
+                        /**
+                         * 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+                         */
+                        Value: string;
+                        /**
+                         * 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+                         */
+                        ValueType: string;
+                    };
+                    /**
+                     * 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
+                     */
+                    RemoveRespHeaderConfig?: {
+                        /**
+                         *
+                         */
+                        Key: string;
+                    };
+                }[];
             }[];
             /**
              * listener健康状态。限定枚举值：Healthy -> 健康，Unhealthy -> 不健康，PartialHealth -> 部分健康，None -> 无节点状态
@@ -2261,6 +2659,14 @@ export interface DescribeLoadBalancersResponse {
              */
             Priority?: number;
         }[];
+        /**
+         * ALB版本
+         */
+        ALBVersion?: string;
+        /**
+         * ALB转发规则版本;1.0/2.0
+         */
+        RuleVersion?: string;
     }[];
 }
 /**
@@ -2297,7 +2703,7 @@ export interface DescribeRulesResponse {
          */
         RuleConditions?: {
             /**
-             * 匹配条件类型。限定枚举值：Host，Path
+             * 匹配条件类型。限定枚举值：Host，Path，HostV2,PathV2,Header,QueryString,Method,Cookie,SourceIp
              */
             Type: string;
             /**
@@ -2319,6 +2725,105 @@ export interface DescribeRulesResponse {
             PathConfig?: {
                 /**
                  * 取值。暂时只支持数组长度为1； 取值需符合相关匹配方式的条件
+                 */
+                Values: string[];
+            };
+            /**
+             * 域名相关配置。Type为HostV2时必填。具体结构详见 HostConfigV2
+             */
+            HostConfigV2?: {
+                /**
+                 *
+                 */
+                Values: {
+                    /**
+                     *
+                     */
+                    Value: string;
+                    /**
+                     * 仅支持Regular/Wildcard
+                     */
+                    ValueMatchMode?: string;
+                }[];
+            };
+            /**
+             * 路径相关配置。Type为PathV2时必填。具体结构详见 PathConfigV2
+             */
+            PathConfigV2?: {
+                /**
+                 *
+                 */
+                Values: string[];
+            };
+            /**
+             * cookie相关配置。Type为Cookie时必填。具体结构详见 CookieConfig
+             */
+            CookieConfig?: {
+                /**
+                 *
+                 */
+                Values?: {
+                    /**
+                     *
+                     */
+                    Key: string;
+                    /**
+                     *
+                     */
+                    Value: string;
+                }[];
+            };
+            /**
+             * header相关配置。Type为Header时必填。具体结构详见 HeaderConfig
+             */
+            HeaderConfig?: {
+                /**
+                 *
+                 */
+                Values: {
+                    /**
+                     *
+                     */
+                    Key: string;
+                    /**
+                     *
+                     */
+                    Value: string;
+                }[];
+            };
+            /**
+             * Method相关配置。Type为Method时必填。具体结构详见 MethodConfig
+             */
+            MethodConfig?: {
+                /**
+                 *
+                 */
+                Values: string[];
+            };
+            /**
+             * QueryString相关配置。Type为QueryString时必填。具体结构详见 QueryStringConfig
+             */
+            QueryStringConfig?: {
+                /**
+                 *
+                 */
+                Values: {
+                    /**
+                     *
+                     */
+                    Key: string;
+                    /**
+                     *
+                     */
+                    Value: string;
+                }[];
+            };
+            /**
+             * SourceIp相关配置。Type为SourceIp时必填。具体结构详见 SourceIpConfig
+             */
+            SourceIpConfig?: {
+                /**
+                 *
                  */
                 Values: string[];
             };
@@ -2448,6 +2953,85 @@ export interface DescribeRulesResponse {
          * 当转发的服务节点为空时，规则是否忽略
          */
         Pass?: boolean;
+        /**
+         * 转发规则方向
+         */
+        Direction?: string;
+        /**
+         * 转发规则优先级
+         */
+        Order?: number;
+        /**
+         * 响应方向转发规则条件
+         */
+        RuleRespConditions?: {
+            /**
+             * 匹配条件类型。限定枚举值：RespHeader,RespCode
+             */
+            Type: string;
+            /**
+             * 响应头相关配置。Type为RespHeader时必填。具体结构详见 RespHeaderConfig
+             */
+            RespHeaderConfig?: {
+                /**
+                 *
+                 */
+                Values: {
+                    /**
+                     *
+                     */
+                    Key: string;
+                    /**
+                     *
+                     */
+                    Value: string;
+                }[];
+            };
+            /**
+             * 响应码相关配置。Type为RespCode时必填。具体结构详见 RespCodeConfig
+             */
+            RespCodeConfig?: {
+                /**
+                 *
+                 */
+                Values: string[];
+            };
+        }[];
+        /**
+         * 响应方向转发规则动作
+         */
+        RuleRespActions?: {
+            /**
+             * 动作类型。限定枚举值：InsertRespHeader,RemoveRespHeader
+             */
+            Type: string;
+            /**
+             * 插入响应头相关配置。Type为InsertRespHeader时必填。具体结构详见 InsertHeaderConfig
+             */
+            InsertRespHeaderConfig?: {
+                /**
+                 * 插入的 header 字段名称，长度为 1~40 个字符，支持大小写字母 a~z、数字、下划线（_）和短划线（-）。头字段名称不能重复用于InsertHeader中。header 字段不能使用以下(此处判断大小写不敏感)x-real-ip、x-forwarded-for、x-forwarded-proto、x-forwarded-srcport、ucloud-alb-trace、connection、upgrade、content-length、transfer-encoding、keep-alive、te、host、cookie、remoteip、authority
+                 */
+                Key: string;
+                /**
+                 * 插入的 header 字段内容。ValueType 取值为 SystemDefined 时取值如下：ClientSrcPort：客户端端口。ClientSrcIp：客户端 IP 地址。Protocol：客户端请求的协议（HTTP 或 HTTPS)。RuleID：客户端请求命中的转发规则ID。ALBID：ALB ID。ALBPort：ALB 端口。ValueType 取值为 UserDefined 时：可以自定义头字段内容，限制长度为 1~128 个字符，只支持 ASCII 码值ch >= 32 && ch < 127范围内、不包括 $ 的可打印字符。ValueType 取值为 ReferenceHeader 时：可以引用请求头字段中的某一个字段，限制长度限制为 1~128 个字符，支持小写字母 a~z、数字、短划线（-）和下划线（_）。
+                 */
+                Value: string;
+                /**
+                 * 头字段内容类型。取值：UserDefined：用户指定。ReferenceHeader：引用用户请求头中的某一个字段。SystemDefined：系统定义。
+                 */
+                ValueType: string;
+            };
+            /**
+             * 移除响应头相关配置。Type为RemoveRespHeader时必填。具体结构详见 RemoveRespHeaderConfig
+             */
+            RemoveRespHeaderConfig?: {
+                /**
+                 *
+                 */
+                Key: string;
+            };
+        }[];
     }[];
 }
 /**
@@ -4193,6 +4777,28 @@ export interface UpdateLoadBalancerAttributeRequest {
  * UpdateLoadBalancerAttribute - 更新一个应用型负载均衡实例的属性
  */
 export interface UpdateLoadBalancerAttributeResponse {
+}
+/**
+ * UpdateLoadBalancerIPVersion - 更新alb的ip协议版本
+ */
+export interface UpdateLoadBalancerIPVersionRequest {
+    /**
+     * 可用区。参见 [可用区列表](https://docs.ucloud.cn/api/summary/regionlist)
+     */
+    Zone: string;
+    /**
+     * 负载均衡实例的ID
+     */
+    LoadBalancerId: string;
+    /**
+     * 负载均衡支持的ip协议类型；限定枚举值："IPv4" / "IPv6"/"DualStack"
+     */
+    IPVersion: string;
+}
+/**
+ * UpdateLoadBalancerIPVersion - 更新alb的ip协议版本
+ */
+export interface UpdateLoadBalancerIPVersionResponse {
 }
 /**
  * UpdatePolicy - 更新传统型负载均衡内容转发规则，包括转发规则后的服务节点
