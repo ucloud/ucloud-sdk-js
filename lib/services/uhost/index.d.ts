@@ -381,7 +381,7 @@ export interface CheckUHostResourceCapacityResponse {
      */
     ResourceEnough?: boolean;
     /**
-     * 随机的资源对应的RdmaClusterId数组，若资源不足则为空，只有快杰系列机型，以及A800才可能有此字段
+     * 随机的资源对应的RdmaClusterId数组，若资源不足则为空，只有快杰系列机型，以及A系列才可能有此字段
      */
     RdmaClusterIds?: string[];
 }
@@ -2377,7 +2377,7 @@ export interface GetUHostInstancePriceRequest {
      */
     MachineType?: string;
     /**
-     * GPU类型，枚举值["K80", "P40", "V100", "T4","T4A", "T4S","2080Ti","2080Ti-4C","1080Ti", "T4/4", "MI100", "V100S",2080","2080TiS","2080TiPro","3090","4090","4090Pro","A100","A800"]
+     * GPU类型，枚举值["K80", "P40", "V100", "T4","T4A", "T4S","2080Ti","2080Ti-4C","1080Ti", "T4/4", "MI100", "V100S",2080","2080TiS","2080TiPro","3090","4090","4090Pro"]
      */
     GpuType?: string;
     /**
