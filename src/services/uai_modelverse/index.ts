@@ -32,6 +32,20 @@ export default class UAIModelverseClient extends Client {
   }
 
   /**
+   * BatchUpdateUMInferAPIKey - 批量更新apikey
+   *
+   * See also: https://docs.ucloud.cn/api/uai-modelverse-api/batch_update_um_infer_api_key
+   */
+  batchUpdateUMInferAPIKey(
+    request?: BatchUpdateUMInferAPIKeyRequest
+  ): Promise<BatchUpdateUMInferAPIKeyResponse> {
+    const args = { Action: 'BatchUpdateUMInferAPIKey', ...(request || {}) };
+    return this.invoke(new Request(args)).then(
+      (resp) => resp.toObject() as BatchUpdateUMInferAPIKeyResponse
+    );
+  }
+
+  /**
    * CreateUMInferAPIKey - 创建apikey
    *
    * See also: https://docs.ucloud.cn/api/uai-modelverse-api/create_um_infer_api_key
@@ -430,6 +444,14 @@ export interface BatchCreateUMInferAPIKeyRequest {
    * 启用 sms/phone 渠道时必填，同上
    */
   QuotaAlertPhoneVerificationToken?: string;
+  /**
+   * 统一告警邮箱列表，最多 3 个;string[]
+   */
+  QuotaAlertEmails?: string;
+  /**
+   * 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
+   */
+  PerKeyQuotas?: string;
 }
 
 /**
@@ -457,6 +479,92 @@ export interface BatchCreateUMInferAPIKeyResponse {
      */
     Success?: boolean;
   }[];
+}
+
+/**
+ * BatchUpdateUMInferAPIKey - 批量更新apikey
+ */
+export interface BatchUpdateUMInferAPIKeyRequest {
+  /**
+   * 可用区。参见 [可用区列表](https://docs.ucloud.cn/api/summary/regionlist)
+   */
+  Zone: string;
+  /**
+   * keyid列表
+   */
+  KeyIds: string[];
+  /**
+   * 是否modelverse可用 0: 启用 1: 禁用
+   */
+  ModelverseDisabled: number;
+  /**
+   * 是否沙盒可用 0: 启用 1: 禁用
+   */
+  SandBoxDisabled: number;
+  /**
+   * 日限额，单位随用户所在渠道。126渠道单位为美元
+   */
+  DailyLimitAmount: string;
+  /**
+   * 月限额，单位随用户所在渠道。126渠道单位为美元
+   */
+  MonthlyLimitAmount: string;
+  /**
+   * 全部模型访问开关，开启不受 GrantedModels 参数控制，关闭只能访问 GrantedModels 中添加模型
+   */
+  GrantAllModels: boolean;
+  /**
+   * 授权模型，内容为数组格式。当 GrantAllModels 为false时 当前key只可访问数组中模型。例：["deepseek-ai/DeepSeek-V3.2-Think"]
+   */
+  GrantedModels: string;
+  /**
+   * ip白名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
+   */
+  IPWhitelist: string;
+  /**
+   * 是否开启推理日志
+   */
+  InferenceLogEnabled?: number;
+  /**
+   * 统一告警邮箱列表，最多 3 个;string[]
+   */
+  QuotaAlertEmails?: string;
+  /**
+   * 逐 key 覆盖配置。若提供，len(PerKeyQuotas) 必须等于 Count，否则 400,PerKeyQuotaConfig[]
+   */
+  PerKeyQuotas?: string;
+}
+
+/**
+ * BatchUpdateUMInferAPIKey - 批量更新apikey
+ */
+export interface BatchUpdateUMInferAPIKeyResponse {
+  /**
+   * 最终返回结果
+   */
+  Data?: {
+    /**
+     * 成功个数
+     */
+    SuccessCount?: number;
+    /**
+     * 失败个数
+     */
+    FailedCount?: number;
+    /**
+     * 每个key的更新结果
+     */
+    Results?: {
+      /**
+       * KeyId
+       */
+      KeyId?: string;
+      /**
+       * 结果true成功，false失败
+       */
+      Success?: boolean;
+    }[];
+  };
 }
 
 /**
@@ -529,6 +637,18 @@ export interface CreateUMInferAPIKeyResponse {
      * 是否开启推理日志
      */
     InferenceLogEnabled: number;
+    /**
+     * 绑定的告警邮箱
+     */
+    QuotaAlertEmail: string;
+    /**
+     * 绑定的告警邮箱逐邮箱确认状态，格式 [email:status,...]（无引号，逗号分隔，非严格 JSON），status ∈ {pending, confirmed}。空字符串 = 未配置告警邮箱。邮箱统一小写存储
+     */
+    QuotaAlertEmailStatus: string[];
+    /**
+     * 服务端算好的绑定三态none; confirmed; partial; pending;
+     */
+    QuotaAlertBindStatus: string;
     /**
      * 禁止访问的模型列表。当 ModelAccessMode=blacklist 时生效。
      */
@@ -2665,6 +2785,18 @@ export interface ListUMInferAPIKeyV2Response {
      * 是否开启推理日志
      */
     InferenceLogEnabled: number;
+    /**
+     * 绑定的告警邮箱
+     */
+    QuotaAlertEmail: string;
+    /**
+     * 绑定的告警邮箱逐邮箱确认状态，格式 [email:status,...]（无引号，逗号分隔，非严格 JSON），status ∈ {pending, confirmed}。空字符串 = 未配置告警邮箱。邮箱统一小写存储
+     */
+    QuotaAlertEmailStatus: string[];
+    /**
+     * 服务端算好的绑定三态none; confirmed; partial; pending;
+     */
+    QuotaAlertBindStatus: string;
     /**
      * 禁止访问的模型列表。当 ModelAccessMode=blacklist 时生效。
      */
