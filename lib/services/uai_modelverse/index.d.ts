@@ -1575,7 +1575,7 @@ export interface ListPaidOrderSummaryRequest {
      */
     EndTime: number;
     /**
-     * 资源ID数组（多选，可选）
+     * Key Id数组（多选，可选）
      */
     ResourceIds?: string[];
     /**
