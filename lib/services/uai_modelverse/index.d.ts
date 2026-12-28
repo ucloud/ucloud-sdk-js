@@ -423,6 +423,34 @@ export interface CreateUMInferAPIKeyRequest {
      * API Key 禁止访问的模型列表。内容为数组格式。
      */
     DeniedModels?: string;
+    /**
+     * 统一告警邮箱列表，最多 3 个;string[]
+     */
+    QuotaAlertEmails?: string;
+    /**
+     * []string；告警渠道：email / sms / phone（去重、转小写）。任一阈值 >0 时必填
+     */
+    QuotaAlertChannels?: string;
+    /**
+     * 日告警阈值
+     */
+    DailyQuotaAlertThreshold?: number;
+    /**
+     * ip黑名单，换行分割的多组ip。支持IPv4和网段,输入后回车生效,最多100个, 示例: ﻿ 192.168.1.1 192.168.1.10-192.168.1.100 192.168.1.10/24
+     */
+    IPBlacklist?: string;
+    /**
+     * 月告警阈值
+     */
+    MonthlyQuotaAlertThreshold?: number;
+    /**
+     * 总限额，单位随用户所在渠道。126渠道单位为美元
+     */
+    TotalLimitAmount?: string;
+    /**
+     * 总配额告警阈值 0~100
+     */
+    TotalQuotaAlertThreshold?: string;
 }
 /**
  * CreateUMInferAPIKey - 创建apikey
